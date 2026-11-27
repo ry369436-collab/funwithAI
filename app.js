@@ -43,10 +43,10 @@ const RoomState = mongoose.models.RoomState || mongoose.model("RoomState", roomS
 const DEFAULT_ROOM_STATE = {
   roomId: "main-room",
   members: [
-    { id: 0, name: "Roommate A", phone: "919000000001", count: 0, away: false },
-    { id: 1, name: "Roommate B", phone: "919000000002", count: 0, away: false },
-    { id: 2, name: "Roommate C", phone: "919000000003", count: 0, away: false },
-    { id: 3, name: "Raju (Me)", phone: "919000000004", count: 0, away: false }
+    { id: 0, name: "Dwanshu", phone: "919119760907", count: 0, away: false },
+    { id: 1, name: "Vivek", phone: "917990459042", count: 0, away: false },
+    { id: 2, name: "Shubham", phone: "916393073119", count: 0, away: false },
+    { id: 3, name: "Raju ", phone: "916393413265", count: 0, away: false }
   ],
   currentIndex: 0,
   history: []
