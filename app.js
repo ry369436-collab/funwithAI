@@ -103,3 +103,5 @@ mongoose
     console.error("MongoDB connection error:", err);
     process.exit(1);
   });
+
+  module.exports = app; // Export the app for testing purposes
