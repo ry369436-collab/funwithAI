@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>JalTurn — Room Water Tracker</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header>
+      <div class="brand">
+        <div class="brand-icon"><i class="fa-solid fa-droplet"></i></div>
+        <div>
+          <h1>JalTurn</h1>
+          <p>Milton Can Rotation</p>
+        </div>
+      </div>
+      <button class="icon-btn" id="openSettingsBtn"><i class="fa-solid fa-gear"></i> Roommates</button>
+    </header>
+
+    <!-- Active Turn Card -->
+    <section class="card turn-hero">
+      <span class="turn-badge">Current Turn</span>
+      <h2 id="currentPersonName">A</h2>
+      <p class="next-up" id="nextPersonText">Next up: B</p>
+
+      <!-- Live Camera Trigger -->
+      <label for="cameraInput" class="camera-btn">
+        <span><i class="fa-regular fa-camera"></i></span> Capture Live Milton Photo
+      </label>
+      <input type="file" id="cameraInput" accept="image/*" capture="environment" />
+
+      <div class="secondary-actions">
+        <button class="ghost-btn" id="skipTurnBtn"><i class="fa-solid fa-forward"></i> Skip Turn</button>
+        <button class="ghost-btn" id="nudgeBtn"><i class="fa-brands fa-whatsapp"></i> Remind on WhatsApp</button>
+      </div>
+    </section>
+
+    <!-- WhatsApp Alert Card (Appears immediately after uploading photo) -->
+    <section class="card wa-card" id="waAlertCard">
+      <div class="wa-card-header">
+        <span style="font-size: 24px;"><i class="fa-regular fa-circle-check"></i></span>
+        <div>
+          <h3 id="waTitle">Water Logged!</h3>
+          <p id="waSubtitle">Tap below to notify the next roommate on WhatsApp.</p>
+        </div>
+      </div>
+      <a id="waLinkBtn" class="wa-btn" href="#" target="_blank" rel="noopener noreferrer">
+        <i class="fa-solid fa-exclamation"></i>Alert Next Guy on WhatsApp
+      </a>
+    </section>
+
+    <!-- Rotation Order & Monthly Tally -->
+    <section class="card">
+      <div class="section-title">
+        <span>Rotation Order (A → B → C → You)</span>
+        <span id="totalCansBadge">0 Cans</span>
+      </div>
+      <div class="queue-list" id="queueList"></div>
+    </section>
+
+    <!-- Live Photo Proof History -->
+    <section class="card">
+      <div class="section-title">
+        <span>Recent Proof Photos</span>
+        <button id="clearHistoryBtn" class="clear-btn">Clear</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </section>
+  </div>
+
+  <!-- Settings Modal for Names & WhatsApp Numbers -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h3>Edit Roommates & Numbers</h3>
+      <p class="modal-hint">
+        Include country code without + (e.g., <strong>919876543210</strong>) for direct WhatsApp chat.
+      </p>
+      <div id="settingsInputs" class="settings-inputs"></div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="closeSettingsBtn">Cancel</button>
+        <button class="btn-primary" id="saveSettingsBtn">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/front.js"></script>
+</body>
+</html>
