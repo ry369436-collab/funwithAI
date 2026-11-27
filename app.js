@@ -58,8 +58,8 @@ if (!cachedConnection) {
 }
 
 async function connectDB() {
-  if (cachedConnection.conn) {
-    return cachedConnection.conn;
+  if (mongoose.connection.readyState === 1) {
+    return mongoose.connection;
   }
   if (!process.env.MONGODB_URI) {
     throw new Error("MONGODB_URI is not set");
@@ -70,7 +70,10 @@ async function connectDB() {
         maxPoolSize: 5,
         serverSelectionTimeoutMS: 5000
       })
-      .then((m) => m);
+      .catch((err) => {
+        cachedConnection.promise = null;
+        throw err;
+      });
   }
   cachedConnection.conn = await cachedConnection.promise;
   return cachedConnection.conn;
