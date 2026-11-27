@@ -92,16 +92,6 @@ app.put("/api/state", async (req, res) => {
 });
 
 mongoose
-  .connect(process.env.MONGODB_URI)
-  .then(() => {
-    console.log("Connected to MongoDB");
-    app.listen(PORT, () => {
-      console.log(`Server running at http://localhost:${PORT}`);
-    });
-  })
-  .catch((err) => {
-    console.error("MongoDB connection error:", err);
-    process.exit(1);
-  });
+  .connect(process.env.MONGODB_URI);
 
   module.exports = app; // Export the app for testing purposes
