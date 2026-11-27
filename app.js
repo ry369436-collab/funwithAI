@@ -7,11 +7,8 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json({ limit: "10mb" }));
-
-// Serve CSS and browser JS from /public
 app.use(express.static(path.join(__dirname, "public")));
 
-// Serve HTML from /views
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "views", "index.html"));
 });
@@ -41,7 +38,7 @@ const roomStateSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-const RoomState = mongoose.model("RoomState", roomStateSchema);
+const RoomState = mongoose.models.RoomState || mongoose.model("RoomState", roomStateSchema);
 
 const DEFAULT_ROOM_STATE = {
   roomId: "main-room",
@@ -55,8 +52,33 @@ const DEFAULT_ROOM_STATE = {
   history: []
 };
 
+let cachedConnection = global._mongooseConn;
+if (!cachedConnection) {
+  cachedConnection = global._mongooseConn = { conn: null, promise: null };
+}
+
+async function connectDB() {
+  if (cachedConnection.conn) {
+    return cachedConnection.conn;
+  }
+  if (!process.env.MONGODB_URI) {
+    throw new Error("MONGODB_URI is not set");
+  }
+  if (!cachedConnection.promise) {
+    cachedConnection.promise = mongoose
+      .connect(process.env.MONGODB_URI, {
+        maxPoolSize: 5,
+        serverSelectionTimeoutMS: 5000
+      })
+      .then((m) => m);
+  }
+  cachedConnection.conn = await cachedConnection.promise;
+  return cachedConnection.conn;
+}
+
 app.get("/api/state", async (req, res) => {
   try {
+    await connectDB();
     let doc = await RoomState.findOne({ roomId: "main-room" });
     if (!doc) {
       doc = await RoomState.create(DEFAULT_ROOM_STATE);
@@ -74,6 +96,7 @@ app.get("/api/state", async (req, res) => {
 
 app.put("/api/state", async (req, res) => {
   try {
+    await connectDB();
     const { members, currentIndex, history } = req.body;
     const updated = await RoomState.findOneAndUpdate(
       { roomId: "main-room" },
@@ -91,17 +114,18 @@ app.put("/api/state", async (req, res) => {
   }
 });
 
-mongoose
-  .connect(process.env.MONGODB_URI)
-  .then(() => {
-    console.log("Connected to MongoDB");
-    app.listen(PORT, () => {
-      console.log(`Server running at http://localhost:${PORT}`);
+if (!process.env.VERCEL) {
+  connectDB()
+    .then(() => {
+      console.log("Connected to MongoDB");
+      app.listen(PORT, () => {
+        console.log(`Server running at http://localhost:${PORT}`);
+      });
+    })
+    .catch((err) => {
+      console.error("MongoDB connection error:", err);
+      process.exit(1);
     });
-  })
-  .catch((err) => {
-    console.error("MongoDB connection error:", err);
-    process.exit(1);
-  });
+}
 
-  module.exports = app; // Export the app for testing purposes
+module.exports = app;
